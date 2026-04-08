@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --vermelho: #C8102E;
+            --vermelho-escuro: #A30D24;
+            --azul: #0056A4;
+            --azul-escuro: #003E7E;
+            --branco: #FFFFFF;
+            --cinza-claro: #F5F5F5;
+            --texto: #333333;
+            --texto-secundario: #666666;
+            --sombra-leve: rgba(0, 0, 0, 0.08);
+            --sombra-media: rgba(0, 0, 0, 0.15);
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            background-color: var(--cinza-claro);
+            color: var(--texto);
+            line-height: 1.6;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'IBM Plex Mono', monospace;
+            color: var(--azul-escuro);
+            margin-top: 0;
+            margin-bottom: 15px;
+        }
+
+        #login-page {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: var(--cinza-claro);
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        #login-page.hidden {
+            display: none;
+        }
+
+        .login-container {
+            background-color: var(--branco);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px var(--sombra-media);
+            width: 100%;
+            max-width: 350px;
+            text-align: center;
+        }
+
+        .login-container .logo-login {
+            max-width: 180px;
+            height: auto;
+            margin-bottom: 25px;
+        }
+
+        .login-container h2 {
+            color: var(--azul-escuro);
+            margin-bottom: 25px;
+            font-size: 1.8em;
+        }
+
+        .login-form .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .login-form label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--texto);
+            font-size: 0.9em;
+        }
+
+        .login-form input[type="email"],
+        .login-form input[type="password"] {
+            width: calc(100% - 24px);
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s ease;
+            box-sizing: border-box;
+        }
+
+        .login-form input[type="email"]:focus,
+        .login-form input[type="password"]:focus {
+            border-color: var(--azul);
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(0, 86, 164, 0.2);
+        }
+
+        .login-form button {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--azul);
+            color: var(--branco);
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .login-form button:hover {
+            background-color: var(--azul-escuro);
+        }
+
+        .login-error-message {
+            color: var(--vermelho);
+            margin-top: 15px;
+            font-size: 0.9em;
+            font-weight: 500;
+            display: none;
+        }
+
+        .login-error-message.show {
+            display: block;
+        }
+
+        #dashboard-page {
+            display: none;
+            min-height: 100vh;
+            background-color: var(--azul);
+            flex-direction: column;
+        }
+
+        #dashboard-page.show {
+            display: flex;
+        }
+
+        .dashboard-header {
+            background-color: var(--azul);
+            color: var(--branco);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 3px solid var(--azul-escuro);
+        }
+
+        .dashboard-header .logo-dashboard {
+            height: 80px;
+            width: auto;
+            object-fit: contain;
+        }
+
+        .dashboard-header .user-info {
+            display: flex;
+            align-items: center;
+        }
+
+        .dashboard-header .user-info span {
+            font-size: 1.1em;
+            margin-right: 20px;
+            color: var(--branco);
+        }
+
+        .logout-button {
+            background-color: var(--vermelho);
+            color: var(--branco);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: background-color 0.3s ease;
+        }
+
+        .logout-button:hover {
+            background-color: var(--vermelho-escuro);
+        }
+
+        .dashboard-content {
+            padding: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .welcome-message {
+            color: var(--branco);
+            font-size: 1.2em;
+            font-weight: 500;
+        }
+
+        .dashboard-sections {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+    margin-bottom: 15px;
+    max-width: 100%;
+}
+   .dashboard-card {
+    background-color: var(--branco);
+    padding: 4px 8px;
+    border-radius: 6px;
+    box-shadow: 0 1px 4px var(--sombra-leve);
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 35px;
+}
+
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+        }
+
+  .dashboard-card h3 {
+    font-size: 1.05em;
+    margin: 0;
+    padding: 0;
+      line-height: 1.2;
+}
+.dashboard-card p {
+    font-size: 0.6em;
+    color: var(--texto-secundario);
+    margin: 0;
+    padding: 0;
+  
+}
+
+
+        .grade-horaria-wrapper {
+            background-color: var(--branco);
+            border: 2px solid var(--azul);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 40px;
+            overflow-x: auto;
+        }
+
+        .grade-horaria {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        .grade-horaria th {
+            background-color: var(--azul);
+            color: var(--branco);
+            padding: 14px 12px;
+            border: 1px solid var(--azul-escuro);
+        }
+
+        .grade-horaria td {
+            padding: 14px 12px;
+            border: 1px solid var(--cinza-claro);
+            text-align: center;
+        }
+
+        .grade-horaria td.horario {
+            background-color: var(--azul-escuro);
+            color: var(--branco);
+            font-weight: 600;
+        }
+
+        .grade-horaria tbody tr:nth-child(even) td.disciplina {
+            background-color: var(--cinza-claro);
+        }
+        
+        .dashboard-footer {
+    background-color: var(--azul-escuro);
+    color: var(--branco);
+    padding: 20px 30px;
+    text-align: center;
+    font-size: 0.85em;
+    line-height: 1.8;
+    margin-top: auto;
+}
+
+.dashboard-footer p {
+    margin: 5px 0;
+}
+
+.dashboard-footer a {
+    color: var(--branco);
+    text-decoration: none;
+    transition: opacity 0.3s ease;
+}
+
+.dashboard-footer a:hover {
+    opacity: 0.8;
+}
+
+@media (max-width: 768px) {
+    .dashboard-sections {
+        grid-template-columns: 1fr;
+        gap: 8px;
+        margin-bottom: 8px;
+    }
+
+    .dashboard-card {
+        padding: 5px 8px;
+        min-height: 30px;
+    }
+
+    .dashboard-card h3 {
+        font-size: 0.6em;
+        margin: 0;
+        padding: 0;
+    }
+
+    .welcome-message {
+        font-size: 0.95em;
+        margin-bottom: 10px;
+    }
+
+    .grade-horaria {
+        font-size: 11px;
+    }
+
+    .grade-horaria th,
+    .grade-horaria td {
+        padding: 8px 4px;
+    }
+
+    .dashboard-footer {
+        padding: 10px 15px;
+        font-size: 0.75em;
+    }
+
+    .dashboard-footer p {
+        margin: 3px 0;
+    }
+}
+@media (max-width: 600px) {
+    .dashboard-sections {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 6px;
+        margin-bottom: 8px;
+    }
+
+    .dashboard-card {
+        padding: 3px 6px;
+        min-height: 28px;
+        border-radius: 4px;
+    }
+
+    .dashboard-card h3 {
+        font-size: 0.55em;
+        line-height: 1.1;
+    }
+
+    .dashboard-card p {
+        display: none;
+    }
+
+    .welcome-message {
+        font-size: 0.9em;
+        margin-bottom: 8px;
+    }
+
+    .grade-horaria {
+        font-size: 9px;
+    }
+
+    .grade-horaria th,
+    .grade-horaria td {
+        padding: 6px 2px;
+    }
+
+    .dashboard-footer {
+        padding: 8px 12px;
+        font-size: 0.65em;
+        line-height: 1.4;
+    }
+
+    .dashboard-footer p {
+        margin: 2px 0;
+    }
+
+    .login-container {
+        padding: 25px;
+        max-width: 90%;
+    }
+
+    .dashboard-header {
+        flex-direction: column;
+        gap: 10px;
+        padding: 10px 15px;
+    }
+
+    .dashboard-content {
+        padding: 10px;
+    }
+}
+    
+    </style>
+</head>
+
+<body>
+
+    <!-- Página de Login -->
+    <div id="login-page">
+        <div class="login-container">
+            <img src="uniplogo.png" alt="Descrição da imagem" width="300">
+            <h2>Acesso ao Portal Acadêmico</h2>
+            <form id="login-form" class="login-form">
+                <div class="input-group">
+                    <label for="email">E-mail:</label>
+                    <input type="email" id="email" name="email" required autocomplete="off">
+                </div>
+                <div class="input-group">
+                    <label for="password">Senha:</label>
+                    <input type="password" id="password" name="password" required autocomplete="off">
+                </div>
+                <p id="login-error-message" class="login-error-message">Credenciais inválidas. Tente novamente.</p>
+                <button type="submit">Entrar</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Página do Dashboard -->
+    <div id="dashboard-page">
+                    <img src="novo.png" alt="Descrição da imagem" width="400px">
+        <header class="dashboard-header">
+
+            <div class="user-info">
+                <span>Bem-vindo(a), <strong id="logged-in-user-name">Gustavo</strong></span>
+                <button id="logout-button" class="logout-button">Sair</button>
+            </div>
+        </header>
+
+        <main class="dashboard-content">
+            <p class="welcome-message"> Grade horária : <strong>Pós graduação em Gestão da saúde</strong>:</p>
+
+            <div class="dashboard-sections">
+                <div class="dashboard-card">
+                    <h3>Documentos</h3>
+                    <p>Acesse seus documentos acadêmicos.</p>
+                </div>
+                <div class="dashboard-card">
+                    <h3>Notas</h3>
+                    <p>Consulte suas notas e desempenho.</p>
+                </div>
+                <div class="dashboard-card">
+                    <h3>Histórico</h3>
+                    <p>Visualize seu histórico escolar.</p>
+                </div>
+                <div class="dashboard-card">
+                    <h3>Financeiro</h3>
+                    <p>Boletos, pagamentos e extratos.</p>
+                </div>
+            </div>
+
+            <div class="grade-horaria-wrapper">
+                <h2>Grade Horária</h2>
+                <table class="grade-horaria">
+                    <thead>
+                        <tr>
+                            <th>Horário</th>
+                            <th>Segunda-feira</th>
+                            <th>Terça-feira</th>
+                            <th>Quarta-feira</th>
+                            <th>Quinta-feira</th>
+                            <th>Sexta-feira</th>
+
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="horario">17:30 - 19:10</td>
+                            <td class="disciplina">Epidemiologia e Saúde</td>
+                            <td class="disciplina">Gestão de Recursos Humanos</td>
+                            <td class="disciplina">Sistema, Políticas e Instituições de Saúde no Brasil</td>
+                            <td class="disciplina">Gestão Hospitalar</td>
+                            <td class="disciplina">Gestão de Marketing e de Qualidade nos Serviços de Saúde</td>
+                            <td class="disciplina"></td>
+                        </tr>
+                        <tr>
+                            <td class="horario">19:10 - 20:50</td>
+                            <td class="disciplina">Gestão de Serviços e de Suprimentos da Área da Saúd</td>
+                            <td class="disciplina">Práticas Administrativas e Gerenciais do SUS</td>
+                            <td class="disciplina">Planejamento de Negócios e Ações de Marketing</td>
+                            <td class="disciplina">Finanças Aplicadas à Saúde</td>
+                            <td class="disciplina">Epidemiologia das Infecções Hospitalares</td>
+                            <td class="disciplina"></td>
+                        </tr>
+                        <tr>
+             <td colspan="7" style="text-align:center; font-style:italic; background-color: var(--azul-escuro); color: var(--branco); font-weight: 600;">INTERVALO (20:50 - 21:20)</td>
+                        </tr>
+                        <tr>
+                            <td class="horario">21:20 - 23:00</td>
+                            <td class="disciplina">Gestão de Projetos</td>
+                            <td class="disciplina">Gestão de Pessoas</td>
+                            <td class="disciplina">Finanças Aplicadas à Saúde</td>
+                            <td class="disciplina">Compliance & ESG</td>
+                            <td class="disciplina">Gestão de Carreira</td>
+                            <td class="disciplina"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+         <footer class="dashboard-footer">
+            <p>0800 010 9000 | <a href="#">www.posunip.com.br</a> | <a href="#">Política de Privacidade</a></p>
+            <p><strong>UNIP PÓS-GRADUAÇÃO</strong> - O diferencial que sua profissão merece ©2026</p>
+            <p>Universidade Paulista - Todos os direitos reservados</p>
+        </footer>
+    </div>
+
+
+    <script>
+        // Credenciais válidas
+        const VALID_EMAIL = 'gcfranceschini@hotmail.com';
+        const VALID_PASSWORD = 'shows2026';
+
+        // Elementos do DOM
+        const loginPage = document.getElementById('login-page');
+        const dashboardPage = document.getElementById('dashboard-page');
+        const loginForm = document.getElementById('login-form');
+        const emailInput = document.getElementById('email');
+        const passwordInput = document.getElementById('password');
+        const loginErrorMessage = document.getElementById('login-error-message');
+        const logoutButton = document.getElementById('logout-button');
+        const loggedInUserName = document.getElementById('logged-in-user-name');
+
+        // Verificar se está logado ao carregar
+        window.addEventListener('load', () => {
+            const isLoggedIn = sessionStorage.getItem('loggedIn') === 'true';
+            if (isLoggedIn) {
+                showDashboard();
+            }
+        });
+
+        // Manipular envio do formulário de login
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const email = emailInput.value.trim();
+            const password = passwordInput.value;
+
+            if (email === VALID_EMAIL && password === VALID_PASSWORD) {
+                sessionStorage.setItem('loggedIn', 'true');
+                loginErrorMessage.classList.remove('show');
+                showDashboard();
+            } else {
+                loginErrorMessage.classList.add('show');
+            }
+        });
+
+        // Botão de logout
+        logoutButton.addEventListener('click', () => {
+            sessionStorage.removeItem('loggedIn');
+            loginForm.reset();
+            loginErrorMessage.classList.remove('show');
+            showLogin();
+        });
+
+        // Mostrar dashboard
+        function showDashboard() {
+            loginPage.classList.add('hidden');
+            dashboardPage.classList.add('show');
+            loggedInUserName.textContent = 'Gustavo Franceschini';
+        }
+
+        // Mostrar login
+        function showLogin() {
+            loginPage.classList.remove('hidden');
+            dashboardPage.classList.remove('show');
+        }
+    </script>
+
+</body>
+</html>
